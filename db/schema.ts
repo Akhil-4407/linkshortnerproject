@@ -1,4 +1,11 @@
-import { integer, pgTable, timestamp, varchar } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  pgTable,
+  timestamp,
+  uniqueIndex,
+  varchar,
+} from "drizzle-orm/pg-core";
 
 export const usersTable = pgTable("users", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
@@ -7,11 +14,20 @@ export const usersTable = pgTable("users", {
   email: varchar({ length: 255 }).notNull().unique(),
 });
 
-export const linksTable = pgTable("links", {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  userId: varchar("userId", { length: 255 }).notNull(),
-  destinationUrl: varchar("destinationUrl", { length: 2048 }).notNull(),
-  shortCode: varchar("shortCode", { length: 16 }).notNull().unique(),
-  createdAt: timestamp("createdAt", { withTimezone: true }).notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }).notNull(),
-});
+export const linksTable = pgTable(
+  "links",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    ownerId: varchar("userId", { length: 255 }).notNull(),
+    slug: varchar("shortCode", { length: 16 }).notNull(),
+    destinationUrl: varchar({ length: 2048 }).notNull(),
+    createdAt: timestamp({ withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp({ withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("links_short_code_unique").on(table.slug),
+    index("links_user_id_idx").on(table.ownerId),
+  ],
+);

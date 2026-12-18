@@ -1,11 +1,18 @@
+import 'server-only';
 import { drizzle } from 'drizzle-orm/neon-http';
 
-export function getDb() {
-  const databaseUrl = process.env.DATABASE_URL;
+let database: ReturnType<typeof drizzle> | undefined;
 
-  if (!databaseUrl) {
-    throw new Error('DATABASE_URL is required to query the database');
+export function getDb() {
+  if (database) {
+    return database;
   }
 
-  return drizzle(databaseUrl);
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) {
+    throw new Error('DATABASE_URL is not configured.');
+  }
+
+  database = drizzle(connectionString);
+  return database;
 }
