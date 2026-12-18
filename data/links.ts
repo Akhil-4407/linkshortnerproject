@@ -83,12 +83,14 @@ export async function deleteLinkForUser(input: {
   return deletedLink !== undefined;
 }
 
-export async function getLinkBySlug(slug: string) {
+export async function getLinkDestinationByShortCode(
+  shortCode: string,
+): Promise<string | undefined> {
   const [link] = await getDb()
     .select({ destinationUrl: linksTable.destinationUrl })
     .from(linksTable)
-    .where(eq(linksTable.slug, slug))
+    .where(eq(linksTable.slug, shortCode))
     .limit(1);
 
-  return link ?? null;
+  return link?.destinationUrl;
 }
