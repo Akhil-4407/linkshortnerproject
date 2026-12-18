@@ -1,5 +1,9 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Short-link redirects
+
+The `GET /<shortCode>` route looks up `links.shortCode` and redirects to `links.destinationUrl`. Short-code redirects are public and do not require a Clerk session.
+
 ## Getting Started
 
 First, run the development server:
