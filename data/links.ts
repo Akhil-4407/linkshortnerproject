@@ -1,13 +1,47 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { linksTable } from "@/db/schema";
+import { linkClicksTable, linksTable } from "@/db/schema";
+
+function isDuplicateShortCodeError(error: unknown) {
+  const seen = new Set<object>();
+  let current = error;
+
+  while (
+    typeof current === "object" &&
+    current !== null &&
+    !seen.has(current)
+  ) {
+    seen.add(current);
+
+    if (
+      "code" in current &&
+      current.code === "23505" &&
+      "constraint" in current &&
+      current.constraint === "links_short_code_unique"
+    ) {
+      return true;
+    }
+
+    current = "cause" in current ? current.cause : undefined;
+  }
+
+  return false;
+}
 
 export function listLinksForUser(ownerId: string) {
   return getDb()
-    .select()
+    .select({
+      id: linksTable.id,
+      slug: linksTable.slug,
+      destinationUrl: linksTable.destinationUrl,
+      createdAt: linksTable.createdAt,
+      clickCount: count(linkClicksTable.id),
+    })
     .from(linksTable)
+    .leftJoin(linkClicksTable, eq(linkClicksTable.linkId, linksTable.id))
     .where(eq(linksTable.ownerId, ownerId))
+    .groupBy(linksTable.id)
     .orderBy(desc(linksTable.createdAt));
 }
 
@@ -51,14 +85,7 @@ export async function updateLinkForUser(input: {
       ? { status: "updated" as const }
       : { status: "not_found" as const };
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "23505" &&
-      "constraint" in error &&
-      error.constraint === "links_short_code_unique"
-    ) {
+    if (isDuplicateShortCodeError(error)) {
       return { status: "slug_taken" as const };
     }
 
@@ -83,14 +110,27 @@ export async function deleteLinkForUser(input: {
   return deletedLink !== undefined;
 }
 
-export async function getLinkDestinationByShortCode(
+export async function getLinkForShortCode(
   shortCode: string,
-): Promise<string | undefined> {
+): Promise<
+  | {
+      id: number;
+      destinationUrl: string;
+    }
+  | undefined
+> {
   const [link] = await getDb()
-    .select({ destinationUrl: linksTable.destinationUrl })
+    .select({
+      id: linksTable.id,
+      destinationUrl: linksTable.destinationUrl,
+    })
     .from(linksTable)
     .where(eq(linksTable.slug, shortCode))
     .limit(1);
 
-  return link?.destinationUrl;
+  return link;
+}
+
+export async function recordLinkClickForId(linkId: number) {
+  await getDb().insert(linkClicksTable).values({ linkId });
 }

@@ -88,7 +88,8 @@ export async function createLink(input: {
   if (!created) {
     return {
       success: false,
-      message: "That slug is already in use. Try another one.",
+      message:
+        "That slug is already taken. Slugs are shared across all accounts, so choose a different one.",
     };
   }
 
@@ -124,7 +125,8 @@ export async function updateLink(input: {
   if (updatedLink.status === "slug_taken") {
     return {
       success: false,
-      message: "That slug is already in use. Try another one.",
+      message:
+        "That slug is already taken. Slugs are shared across all accounts, so choose a different one.",
     };
   }
 

@@ -35,6 +35,7 @@ type DashboardLink = {
   id: number;
   slug: string;
   destinationUrl: string;
+  clickCount: number;
   createdAtLabel: string;
 };
 
@@ -95,7 +96,7 @@ function LinkForm({
           />
           <FieldDescription>
             Short link: /{normalizeLinkSlug(slug) || "your-slug"}. Spaces and
-            underscores become hyphens.
+            underscores become hyphens. Slugs are unique across all accounts.
           </FieldDescription>
         </Field>
         <Field>
@@ -293,8 +294,11 @@ export function LinkManager({ links }: { links: DashboardLink[] }) {
                     {link.destinationUrl}
                   </CardDescription>
                 </div>
-                <CardAction>
+                <CardAction className="flex flex-col items-end gap-2">
                   <Badge variant="outline">Created {link.createdAtLabel}</Badge>
+                  <Badge variant="secondary">
+                    {link.clickCount} {link.clickCount === 1 ? "click" : "clicks"}
+                  </Badge>
                 </CardAction>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">

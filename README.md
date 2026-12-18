@@ -1,8 +1,10 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Short-link redirects
+## Short-link redirects and clicks
 
-The `GET /<shortCode>` route looks up `links.shortCode` and redirects to `links.destinationUrl`. Short-code redirects are public and do not require a Clerk session.
+The `/<shortCode>` route looks up `links.shortCode`, records a click, and sends visitors to `links.destinationUrl`. Short links are public and do not require a Clerk session. Click recording uses a Server Action, so visitors need JavaScript enabled; the page also provides a manual destination link.
+
+The dashboard shows the total recorded clicks for each link.
 
 ## Getting Started
 
@@ -28,7 +30,7 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 Set `DATABASE_URL` to your Neon PostgreSQL connection string. The dashboard reads and writes the existing `links` table using its `userId`, `destinationUrl`, `shortCode`, `createdAt`, and `updatedAt` columns.
 
-Users choose a unique short-link slug when creating a link and can change it later. Slugs are limited to 16 characters, use letters, numbers, and hyphens, and normalize spaces or underscores to hyphens. The `dashboard` slug is reserved for the dashboard route.
+Users choose a globally unique short-link slug when creating a link and can change it later. Slugs are limited to 16 characters, use letters, numbers, and hyphens, and normalize spaces or underscores to hyphens. The `dashboard` slug is reserved for the dashboard route.
 
 ## Learn More
 

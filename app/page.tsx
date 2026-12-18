@@ -28,7 +28,7 @@ const features = [
     icon: BarChart3,
     title: "Know what’s working",
     description:
-      "See how people interact with your links and learn which channels are bringing them your way.",
+      "See how often people interact with your links and keep an eye on which ones get attention.",
     label: "See the signal",
   },
   {

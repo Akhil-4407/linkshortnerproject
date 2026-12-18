@@ -59,6 +59,7 @@ export default async function DashboardPage() {
             id: link.id,
             slug: link.slug,
             destinationUrl: link.destinationUrl,
+            clickCount: link.clickCount,
             createdAtLabel: link.createdAt.toLocaleDateString("en-US", {
               month: "short",
               day: "numeric",
