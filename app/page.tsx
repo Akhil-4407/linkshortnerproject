@@ -14,6 +14,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 import { buttonVariants } from "@/components/ui/button"
 import LinkPreview from "@/components/landing/link-preview"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 const features = [
   {
@@ -109,6 +110,7 @@ export default function Home() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <Suspense
               fallback={
                 <span className="hidden h-9 w-20 rounded-full bg-muted sm:block" aria-hidden="true" />
@@ -137,7 +139,18 @@ export default function Home() {
                 </SignUpButton>
               </Show>
               <Show when="signed-in">
-                <UserButton />
+                <div className="flex items-center gap-2.5">
+                  <Link
+                    className={buttonVariants({
+                      variant: "ghost",
+                      className: "rounded-full px-4",
+                    })}
+                    href="/dashboard"
+                  >
+                    Dashboard
+                  </Link>
+                  <UserButton />
+                </div>
               </Show>
             </Suspense>
           </div>
